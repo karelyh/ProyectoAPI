@@ -1,18 +1,15 @@
 doctype html
-
 html
-    head
-        title= titulo
-
-    body
-        h1= titulo
-
-        ul
-            each pelicula in peliculas
-                li
-                    strong= pelicula.titulo
-                    |  - #{pelicula.genero} - #{pelicula.año}
-                    br
-                    img(src='/files/' + pelicula.foto, alt=pelicula.titulo, width="180")
-
-        a(href="/") Regresar al inicio
+  head
+    title= titulo
+  body
+    h1= titulo
+    ul
+      each pelicula in peliculas
+        li
+          strong= pelicula.titulo
+          |  - #{pelicula.genero} - #{pelicula.año}
+          br
+          - const rutaImg = pelicula.foto && pelicula.foto.startsWith('http') ? pelicula.foto : `/files/${pelicula.foto}`
+          img(src=rutaImg, alt=pelicula.titulo, width="150")
+    a(href="/") Regresar al inicio
