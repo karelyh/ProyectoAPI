@@ -4,7 +4,6 @@ const fs = require('fs');
 const https = require('https');
 const morgan = require('morgan');
 const Joi = require('joi');
-const { apiReference } = require('@scalar/express-api-reference');
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 const db = require('./db');
@@ -35,16 +34,20 @@ app.get('/api-spec', (req, res) => {
     res.json(swaggerSpec);
 });
 
-// Documentación interactiva Scalar
-app.use(
-    '/docs-scalar',
-    apiReference({
-        spec: {
-            url: '/api-spec',
-        },
-        theme: 'saturn',
-    })
-);
+// Documentación interactiva Scalar (cargada con import() dinámico para Vercel)
+app.use('/docs-scalar', async (req, res, next) => {
+    try {
+        const { apiReference } = await import('@scalar/express-api-reference');
+        return apiReference({
+            spec: {
+                url: '/api-spec',
+            },
+            theme: 'saturn',
+        })(req, res, next);
+    } catch (err) {
+        next(err);
+    }
+});
 
 // Middlewares globales
 app.use(express.json());
