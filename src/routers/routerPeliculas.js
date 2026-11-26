@@ -8,9 +8,16 @@ const db = require('../db');
 
 const router = express.Router();
 
-// Configuración de Multer apuntando correctamente a src/routers/files
+const os = require('os');
+
+// Configuración de Multer compatible con local y Vercel (/tmp)
 const storage = multer.diskStorage({
-    destination: path.join(__dirname, 'files'),
+    destination: (req, file, cb) => {
+        const dest = process.env.VERCEL
+            ? os.tmpdir()
+            : path.join(__dirname, 'files');
+        cb(null, dest);
+    },
     filename: (req, file, cb) => {
         cb(null, file.originalname);
     }

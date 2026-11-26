@@ -2,21 +2,27 @@ const path = require('path');
 const fs = require('fs');
 const swaggerJsdoc = require('swagger-jsdoc');
 
-// leer el readme 
+// Leer el readme de forma segura tanto en local como en Vercel
 const rutaReadme = fs.existsSync(path.join(__dirname, 'readme.md'))
     ? path.join(__dirname, 'readme.md')
     : path.join(__dirname, '../readme.md');
 
-const readme = fs.readFileSync(rutaReadme, 'utf-8');
+const readme = fs.existsSync(rutaReadme)
+    ? fs.readFileSync(rutaReadme, 'utf-8')
+    : 'Documentación oficial de CineAPI.';
 
 const definicionSwagger = {
     openapi: '3.0.0',
     info: {
         title: 'CineAPI - Documentación',
         version: '1.0.0',
-        description: readme //tomar el readme 
+        description: readme
     },
     servers: [
+        {
+            url: '/',
+            description: 'Servidor actual (Producción / Local)'
+        },
         {
             url: 'https://localhost:3000',
             description: 'Servidor local HTTPS'
@@ -61,10 +67,8 @@ const definicionSwagger = {
     ]
 };
 
-// Objeto con opciones de configuración
 const opcionesSwagger = {
     definition: definicionSwagger,
-    // para tomar los comentarios
     apis: [
         path.join(__dirname, 'index.js'),
         path.join(__dirname, 'routers', 'routerPeliculas.js')
