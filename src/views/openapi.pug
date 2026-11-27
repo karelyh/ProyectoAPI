@@ -1,0 +1,24 @@
+extends layout.pug
+
+block content
+  main.container
+    .hero
+      h1 Especificación OpenAPI 3.0
+      p.lead Esquema JSON completo de CineAPI (endpoint crudo disponible en <code>/api-spec</code>).
+
+    .btn-group(style="margin-bottom: 14px;")
+      button(type="button", onclick="copiarSpec()") Copiar JSON
+      a(href="/api-spec", target="_blank", style="text-decoration:none;")
+        button.secondary(type="button") Abrir JSON crudo (/api-spec)
+
+    section.response-box(style="margin-top: 0;")
+      .response-header
+        span swaggerSpec (application/json)
+        span.status-tag.ok OpenAPI 3.0.0
+      pre#specViewer(style="max-height: 520px;")= specJson
+
+  script.
+    function copiarSpec() {
+      navigator.clipboard.writeText(document.getElementById('specViewer').textContent);
+      alert('Especificación OpenAPI copiada al portapapeles');
+    }

@@ -1,15 +1,18 @@
-doctype html
-html
-  head
-    title= titulo
-  body
-    h1= titulo
-    ul
+extends layout.pug
+
+block content
+  main.container
+    .hero
+      h1= titulo
+      p.lead Películas registradas actualmente en la base de datos.
+
+    .movie-grid
       each pelicula in peliculas
-        li
-          strong= pelicula.titulo
-          |  - #{pelicula.genero} - #{pelicula.año}
-          br
+        .movie-card
           - const rutaImg = pelicula.foto && pelicula.foto.startsWith('http') ? pelicula.foto : `/files/${pelicula.foto}`
-          img(src=rutaImg, alt=pelicula.titulo, width="150")
-    a(href="/") Regresar al inicio
+          img(src=rutaImg, alt=pelicula.titulo)
+          .movie-info
+            .movie-title #{pelicula.titulo}
+            .movie-meta #{pelicula.genero} · #{pelicula.año}
+            if pelicula.duracion
+              .movie-meta Duración: #{pelicula.duracion} min

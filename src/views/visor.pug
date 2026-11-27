@@ -1,0 +1,9 @@
+extends layout.pug
+
+block styles
+  style.
+    html, body { height: 100%; margin: 0; overflow: hidden; display: flex; flex-direction: column; }
+    iframe { flex: 1; width: 100%; border: none; }
+
+block content
+  iframe(src=iframeSrc, title=titulo)

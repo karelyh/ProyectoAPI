@@ -1,33 +1,50 @@
-doctype html
+extends layout.pug
 
-html
-    head
-        title= titulo
+block content
+  main.container
+    .hero
+      h1= titulo
+      p.lead Códigos de estado HTTP y estructura estándar de respuesta ante fallos.
 
-    body
-        h1= titulo
+    table
+      thead
+        tr
+          th Código
+          th Significado
+          th Causa común
+      tbody
+        tr
+          td
+            span.badge.put 400
+            |  Bad Request
+          td Petición incorrecta
+          td Parámetro ID no numérico o cuerpo JSON inválido según Joi.
+        tr
+          td
+            span.badge.delete 401 / 403
+            |  Unauthorized
+          td No autorizado
+          td Falta el encabezado <code>x-api-key</code> o la clave no coincide.
+        tr
+          td
+            span.badge.get 404
+            |  Not Found
+          td Recurso no encontrado
+          td El ID de la película solicitada no existe en la base de datos.
+        tr
+          td
+            span.badge.post 500
+            |  Server Error
+          td Error interno
+          td Fallo inesperado en la conexión o consulta a PostgreSQL.
 
-        h2 Errores comunes
-
-        h3 Error 400 - Petición incorrecta
-        p Se produce cuando los datos enviados por el usuario no son válidos.
-        p Ejemplo: proporcionar un ID que no sea un número.
-
-        h3 Error 404 - Recurso no encontrado
-        p Se produce cuando el recurso solicitado no existe.
-        p Ejemplo: buscar una película con un ID que no está registrado.
-
-        h3 Error 500 - Error interno del servidor
-        p Se produce cuando ocurre un problema inesperado en el servidor.
-        p El usuario recibe un mensaje general y los detalles se guardan en el archivo de log.
-
-        h2 Respuesta estándar
-
-        pre
-            | {
-            |     "error": true,
-            |     "status": 404,
-            |     "mensaje": "Película no encontrada."
-            | }
-
-        a(href="/") Regresar al inicio
+    section.response-box
+      .response-header
+        span Ejemplo de respuesta JSON estándar
+        span.status-tag.err HTTP 404
+      pre.
+        {
+          "error": true,
+          "status": 404,
+          "mensaje": "Película no encontrada."
+        }

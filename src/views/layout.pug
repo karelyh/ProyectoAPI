@@ -1,0 +1,24 @@
+doctype html
+html(lang="es")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= titulo || 'CineAPI'
+    link(rel="stylesheet", href="/css/styles.css")
+    block styles
+  body
+    header.topbar
+      .topbar-inner
+        a.brand(href="/")
+          | CineAPI
+          span v1.0
+        nav
+          a(href="/login") Iniciar Sesión
+          a(href="/peliculas/vista") Catálogo
+          a(href="/") Consola
+          a(href="/errores") Errores
+          a(href="/docs-scalar") Scalar
+          a(href="/api-docs") Swagger
+          a(href="/openapi") OpenAPI
+
+    block content

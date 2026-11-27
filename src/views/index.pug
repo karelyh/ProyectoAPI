@@ -1,49 +1,88 @@
-doctype html
-html(lang="es")
-  head
-    meta(charset="UTF-8")
-    title= titulo
-  body
-    h1 Servidor funcionando
-    p El servidor está funcionando correctamente.
+extends layout.pug
 
-    p: a(href="/peliculas/vista") Ver películas
-    p: a(href="/errores") Documentación de errores
-    p: a(href="/api-docs") Documentación de la API (Swagger UI)
-    p: a(href="/api-spec") Documentación de la API en JSON (OpenAPI)
-    p: a(href="/docs-scalar") Documentación Interactiva (Scalar)
+block content
+  main.container
+    .hero
+      h1= titulo
+      p.lead Consulta y administra el catálogo de películas mediante los endpoints de CineAPI.
 
-    hr
-    h3 Consultar API de Películas
-    p
-      label(for="peliId") Buscar película por ID:
-      input(type="number", id="peliId")
-      button(type="button", id="btnBuscar") Buscar
+    .callout
+      .callout-label
+        span.dot
+        strong API Key activa
+        code x-api-key
+      .callout-controls
+        input#apiKeyInput(type="text", placeholder="Karely123")
+        button(type="button", onclick="guardarKey()") Aplicar
 
-    pre#resultadoConsulta
+    .grid
+      .card
+        h3
+          span.badge.get GET
+          | Consultar
+        label ID de película (vacío = todas):
+        input#getId(type="number", placeholder="Ej. 8")
+        .btn-group
+          button(type="button", onclick="consultarPelicula()") Consultar
+          button.secondary(type="button", onclick="consultarTodas()") Listar todas
 
-    script.
-      document.getElementById('btnBuscar').addEventListener('click', async () => {
-        const id = document.getElementById('peliId').value;
-        const apiKey = localStorage.getItem('miApiKey');
+      .card
+        h3
+          span.badge.delete DELETE
+          | Borrar
+        label ID de película a eliminar:
+        input#deleteId(type="number", placeholder="Ej. 9")
+        .btn-group
+          button.danger(type="button", onclick="borrarPelicula()") Eliminar
 
-        if (!apiKey) {
-          alert('Debes iniciar sesión primero para usar la API.');
-          window.location.href = '/login';
-          return;
-        }
+      .card
+        h3
+          span.badge.post POST
+          | Crear
+        label Título:
+        input#postTitulo(type="text", placeholder="Ej. Interstellar")
+        label Género:
+        input#postGenero(type="text", placeholder="Ej. Ciencia Ficción")
+        .row-2
+          div
+            label Año:
+            input#postAnio(type="number", placeholder="2014")
+          div
+            label Duración (min):
+            input#postDuracion(type="number", placeholder="169")
+        label Foto (archivo o URL):
+        input#postFoto(type="text", placeholder="https://... o default.jpg")
+        .btn-group
+          button(type="button", onclick="crearPelicula()") Crear película
 
-        const url = id ? `/peliculas/${id}` : '/peliculas';
+      .card
+        h3
+          span.badge.put PUT
+          | Editar
+        label ID a editar:
+        .inline-input
+          input#putId(type="number", placeholder="Ej. 8")
+          button.secondary(type="button", onclick="cargarParaEditar()") Cargar
+        label Título:
+        input#putTitulo(type="text")
+        label Género:
+        input#putGenero(type="text")
+        .row-2
+          div
+            label Año:
+            input#putAnio(type="number")
+          div
+            label Duración (min):
+            input#putDuracion(type="number")
+        label Foto:
+        input#putFoto(type="text")
+        .btn-group
+          button(type="button", onclick="editarPelicula()") Actualizar
 
-        try {
-          const respuesta = await fetch(url, {
-            method: 'GET',
-            headers: { 'x-api-key': apiKey }
-          });
+    section#seccionRespuesta.response-box
+      .response-header
+        span Respuesta del servidor (JSON)
+        span#statusTag.status-tag Esperando petición
+      pre#resultado // Ejecuta una acción arriba para ver el JSON aquí...
 
-          const data = await respuesta.json();
-          document.getElementById('resultadoConsulta').textContent = JSON.stringify(data, null, 2);
-        } catch (error) {
-          document.getElementById('resultadoConsulta').textContent = 'Error de conexión con la API';
-        }
-      });
+  script(src="/js/crud.js")

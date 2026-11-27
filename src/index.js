@@ -21,10 +21,12 @@ const PORT = process.env.PORT || 3000;
 // Rutas estáticas para imágenes y recursos
 app.use('/docs', express.static(path.join(__dirname, 'docs')));
 app.use('/files', express.static(path.join(__dirname, 'routers', 'files')));
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('/favicon.ico', (req, res) => res.status(204).end());
 
 // Documentación Swagger UI
 const theme = new SwaggerTheme();
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+app.use('/swagger-raw', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
     customCss: theme.getBuffer('feeling-blue'),
     customSiteTitle: 'CineAPI - Documentación',
     customCssUrl: 'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.18.2/swagger-ui.min.css',
@@ -34,24 +36,33 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
     ]
 }));
 
-// OpenAPI en formato JSON puro
-app.get('/api-spec', (req, res) => {
-    res.json(swaggerSpec);
-});
-
 // Documentación interactiva Scalar (cargada con import() dinámico para Vercel)
-app.use('/docs-scalar', async (req, res, next) => {
+app.use('/scalar-raw', async (req, res, next) => {
     try {
         const { apiReference } = await import('@scalar/express-api-reference');
         return apiReference({
-            spec: {
-                url: '/api-spec',
-            },
+            spec: { url: '/api-spec' },
             theme: 'saturn',
         })(req, res, next);
     } catch (err) {
         next(err);
     }
+});
+
+app.get('/api-spec', (req, res) => {
+    res.json(swaggerSpec);
+});
+
+app.get('/api-docs', (req, res) => {
+    res.render('visor', { titulo: 'Swagger UI - CineAPI', iframeSrc: '/swagger-raw' });
+});
+
+app.get('/docs-scalar', (req, res) => {
+    res.render('visor', { titulo: 'Scalar - CineAPI', iframeSrc: '/scalar-raw' });
+});
+
+app.get('/openapi', (req, res) => {
+    res.render('openapi', { specJson: JSON.stringify(swaggerSpec, null, 2) });
 });
 
 // Middlewares globales
@@ -70,7 +81,7 @@ const loginSchema = Joi.object({
 
 // Rutas públicas
 app.get('/', (req, res) => {
-    res.render('index', { titulo: 'Servidor funcionando' });
+    res.render('index', { titulo: 'Consola de pruebas' });
 });
 
 app.get('/login', (req, res) => {

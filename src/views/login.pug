@@ -1,43 +1,53 @@
-doctype html
-html(lang="es")
-  head
-    meta(charset="UTF-8")
-    title Iniciar Sesión
-  body
-    h1 Iniciar Sesión
-    form#formLogin
-      p
-        label(for="email") Correo Electrónico: 
-        input(type="email", id="email", required)
-      p
-        label(for="password") Contraseña: 
-        input(type="password", id="password", required)
-      
-      button(type="submit") Entrar
+extends layout.pug
 
-    script.
-      document.getElementById('formLogin').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = document.getElementById('email').value;
-        const password = document.getElementById('password').value;
-        
-        try {
-          const respuesta = await fetch('/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-          });
-          
-          const data = await respuesta.json();
-          
-          if (respuesta.ok) {
-            // se guarda la apiKey en el localStorage y se redirige al index
-            localStorage.setItem('miApiKey', data.apiKey); 
-            window.location.href = '/'; 
-          } else {
-            alert('Error: ' + JSON.stringify(data.error || data.detalles));
-          }
-        } catch (error) {
-          console.error(error);
-        }
+block content
+  main.container(style="max-width: 480px;")
+    .hero
+      h1 Iniciar Sesión
+      p.lead Ingresa tus credenciales para obtener y guardar tu API Key automáticamente.
+
+    .card
+      h3
+        span.badge.post POST
+        | /login
+      form#loginForm
+        label Correo Electrónico:
+        input#email(type="email", value="karely@api.com", required)
+        label Contraseña:
+        input#password(type="password", value="karely123", required)
+        .btn-group
+          button(type="submit") Obtener API Key
+
+    section#seccionRespuesta.response-box
+      .response-header
+        span Respuesta del servidor (JSON)
+        span#statusTag.status-tag Esperando envío
+      pre#loginResult // Presiona "Obtener API Key" para autenticarte...
+
+  script.
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
       });
+      const data = await res.json();
+      const statusTag = document.getElementById('statusTag');
+      const box = document.getElementById('seccionRespuesta');
+
+      document.getElementById('loginResult').textContent = JSON.stringify(data, null, 2);
+      statusTag.textContent = `HTTP ${res.status}`;
+      statusTag.className = res.ok ? 'status-tag ok' : 'status-tag err';
+
+      if (res.ok && data.apiKey) {
+        localStorage.setItem('apiKey', data.apiKey);
+      }
+
+      box.classList.remove('highlight');
+      void box.offsetWidth;
+      box.classList.add('highlight');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
