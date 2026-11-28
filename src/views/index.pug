@@ -2,71 +2,34 @@ extends layout.pug
 
 block content
   main.container
-    .hero
-      h1= titulo
-      p.lead Consulta y administra el catálogo de películas mediante los endpoints de CineAPI.
-
-    .callout
-      .callout-label
-        span.dot
-        strong API Key activa
-        code x-api-key
-      .callout-controls
-        input#apiKeyInput(type="text", placeholder="Karely123")
-        button(type="button", onclick="guardarKey()") Aplicar
-
     .grid
       .card
         h3
           span.badge.get GET
-          | Consultar
-        label ID de película (vacío = todas):
-        input#getId(type="number", placeholder="Ej. 8")
+          span.badge.delete DELETE
+          | Consultar / Eliminar
+        label ID de película (vacío = listar todas en GET):
+        input#peliculaId(type="number", placeholder="Ej. 8")
         .btn-group
           button(type="button", onclick="consultarPelicula()") Consultar
-          button.secondary(type="button", onclick="consultarTodas()") Listar todas
-
-      .card
-        h3
-          span.badge.delete DELETE
-          | Borrar
-        label ID de película a eliminar:
-        input#deleteId(type="number", placeholder="Ej. 9")
-        .btn-group
+          button.secondary(type="button", onclick="consultarTodas()") Ver todas
           button.danger(type="button", onclick="borrarPelicula()") Eliminar
 
       .card
         h3
-          span.badge.post POST
-          | Crear
-        label Título:
-        input#postTitulo(type="text", placeholder="Ej. Interstellar")
-        label Género:
-        input#postGenero(type="text", placeholder="Ej. Ciencia Ficción")
-        .row-2
-          div
-            label Año:
-            input#postAnio(type="number", placeholder="2014")
-          div
-            label Duración (min):
-            input#postDuracion(type="number", placeholder="169")
-        label Foto (archivo o URL):
-        input#postFoto(type="text", placeholder="https://... o default.jpg")
-        .btn-group
-          button(type="button", onclick="crearPelicula()") Crear película
-
-      .card
-        h3
           span.badge.put PUT
-          | Editar
+          | Editar película
         label ID a editar:
         .inline-input
           input#putId(type="number", placeholder="Ej. 8")
           button.secondary(type="button", onclick="cargarParaEditar()") Cargar
-        label Título:
-        input#putTitulo(type="text")
-        label Género:
-        input#putGenero(type="text")
+        .row-2
+          div
+            label Título:
+            input#putTitulo(type="text")
+          div
+            label Género:
+            input#putGenero(type="text")
         .row-2
           div
             label Año:
@@ -79,10 +42,33 @@ block content
         .btn-group
           button(type="button", onclick="editarPelicula()") Actualizar
 
+      .card(style="grid-column: 1 / -1;")
+        h3
+          span.badge.post POST
+          | Nueva película
+        .row-2
+          div
+            label Título:
+            input#postTitulo(type="text", placeholder="Ej. Interstellar")
+          div
+            label Género:
+            input#postGenero(type="text", placeholder="Ej. Ciencia Ficción")
+        .row-2
+          div
+            label Año:
+            input#postAnio(type="number", placeholder="2014")
+          div
+            label Duración (min):
+            input#postDuracion(type="number", placeholder="169")
+        label Foto (archivo o URL):
+        input#postFoto(type="text", placeholder="https://... o default.jpg")
+        .btn-group
+          button(type="button", onclick="crearPelicula()") Registrar película
+
     section#seccionRespuesta.response-box
       .response-header
-        span Respuesta del servidor (JSON)
-        span#statusTag.status-tag Esperando petición
-      pre#resultado // Ejecuta una acción arriba para ver el JSON aquí...
+        span Respuesta JSON
+        span#statusTag.status-tag Listo
+      pre#resultado // Ejecuta una acción para ver la respuesta...
 
   script(src="/js/crud.js")

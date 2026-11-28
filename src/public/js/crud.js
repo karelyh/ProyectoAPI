@@ -1,17 +1,10 @@
-const keyInput = document.getElementById('apiKeyInput');
 const salida = document.getElementById('resultado');
 const statusTag = document.getElementById('statusTag');
 const seccionRespuesta = document.getElementById('seccionRespuesta');
 
-keyInput.value = localStorage.getItem('apiKey') || 'Karely123';
-
-function guardarKey() {
-  localStorage.setItem('apiKey', keyInput.value.trim());
-  mostrar({ mensaje: 'API Key actualizada en el navegador', apiKey: keyInput.value.trim() }, 200);
-}
-
 function headersConKey(conJson = false) {
-  const h = { 'x-api-key': keyInput.value.trim() };
+  const apiKey = localStorage.getItem('apiKey') || 'Karely123';
+  const h = { 'x-api-key': apiKey };
   if (conJson) h['Content-Type'] = 'application/json';
   return h;
 }
@@ -28,15 +21,25 @@ function mostrar(data, status = 200) {
 }
 
 async function consultarPelicula() {
-  const id = document.getElementById('getId').value.trim();
+  const id = document.getElementById('peliculaId').value.trim();
   const url = id ? `/peliculas/${id}` : '/peliculas';
   const res = await fetch(url, { headers: headersConKey() });
   mostrar(await res.json(), res.status);
 }
 
 async function consultarTodas() {
-  document.getElementById('getId').value = '';
+  document.getElementById('peliculaId').value = '';
   await consultarPelicula();
+}
+
+async function borrarPelicula() {
+  const id = document.getElementById('peliculaId').value.trim();
+  if (!id) return mostrar({ error: 'Escribe el ID de la película a eliminar' }, 400);
+  const res = await fetch(`/peliculas/${id}`, {
+    method: 'DELETE',
+    headers: headersConKey()
+  });
+  mostrar(await res.json(), res.status);
 }
 
 async function crearPelicula() {
@@ -84,16 +87,6 @@ async function editarPelicula() {
     method: 'PUT',
     headers: headersConKey(true),
     body: JSON.stringify(body)
-  });
-  mostrar(await res.json(), res.status);
-}
-
-async function borrarPelicula() {
-  const id = document.getElementById('deleteId').value.trim();
-  if (!id) return mostrar({ error: 'Escribe el ID de la película a eliminar' }, 400);
-  const res = await fetch(`/peliculas/${id}`, {
-    method: 'DELETE',
-    headers: headersConKey()
   });
   mostrar(await res.json(), res.status);
 }
