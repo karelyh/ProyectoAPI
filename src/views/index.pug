@@ -2,73 +2,44 @@ extends layout.pug
 
 block content
   main.container
-    .grid
-      .card
-        h3
-          span.badge.get GET
-          span.badge.delete DELETE
-          | Consultar / Eliminar
-        label ID de película (vacío = listar todas en GET):
-        input#peliculaId(type="number", placeholder="Ej. 8")
-        .btn-group
-          button(type="button", onclick="consultarPelicula()") Consultar
-          button.secondary(type="button", onclick="consultarTodas()") Ver todas
-          button.danger(type="button", onclick="borrarPelicula()") Eliminar
+    .hero
+      h1 CineAPI — Documentación y Recursos
+      p.lead API RESTful de catálogo de películas diseñada para consumirse desde clientes HTTP como Thunder Client, HTTPie o cURL.
 
-      .card
-        h3
-          span.badge.put PUT
-          | Editar película
-        label ID a editar:
-        .inline-input
-          input#putId(type="number", placeholder="Ej. 8")
-          button.secondary(type="button", onclick="cargarParaEditar()") Cargar
-        .row-2
-          div
-            label Título:
-            input#putTitulo(type="text")
-          div
-            label Género:
-            input#putGenero(type="text")
-        .row-2
-          div
-            label Año:
-            input#putAnio(type="number")
-          div
-            label Duración (min):
-            input#putDuracion(type="number")
-        label Foto:
-        input#putFoto(type="text")
-        .btn-group
-          button(type="button", onclick="editarPelicula()") Actualizar
+    .callout
+      .callout-label
+        span.dot
+        strong Autenticación requerida:
+        code x-api-key
+        span (obtén tu clave en <code>POST /login</code>)
 
-      .card(style="grid-column: 1 / -1;")
-        h3
-          span.badge.post POST
-          | Nueva película
-        .row-2
-          div
-            label Título:
-            input#postTitulo(type="text", placeholder="Ej. Interstellar")
-          div
-            label Género:
-            input#postGenero(type="text", placeholder="Ej. Ciencia Ficción")
-        .row-2
-          div
-            label Año:
-            input#postAnio(type="number", placeholder="2014")
-          div
-            label Duración (min):
-            input#postDuracion(type="number", placeholder="169")
-        label Foto (archivo o URL):
-        input#postFoto(type="text", placeholder="https://... o default.jpg")
-        .btn-group
-          button(type="button", onclick="crearPelicula()") Registrar película
+    .card
+      h3 Recursos disponibles
+      ul(style="margin: 8px 0 0 0; padding-left: 20px; line-height: 2;")
+        li
+          a(href="/docs-scalar", style="color: var(--purple); font-weight: 600;") Scalar UI
+          |  — Documentación interactiva moderna
+        li
+          a(href="/api-docs", style="color: var(--purple); font-weight: 600;") Swagger UI
+          |  — Interfaz estándar OpenAPI 3.0 con esquemas
+        li
+          a(href="/peliculas/vista", style="color: var(--purple); font-weight: 600;") Catálogo de Películas
+          |  — Vista visual de los registros en PostgreSQL
+        li
+          a(href="/errores", style="color: var(--purple); font-weight: 600;") Códigos de Error
+          |  — Referencia de respuestas HTTP (400, 401, 404, 500)
+        li
+          a(href="/openapi", style="color: var(--purple); font-weight: 600;") Especificación OpenAPI 3.0
+          |  — Esquema JSON completo (crudo en <code>/api-spec</code>)
 
-    section#seccionRespuesta.response-box
+    section.response-box
       .response-header
-        span Respuesta JSON
-        span#statusTag.status-tag Listo
-      pre#resultado // Ejecuta una acción para ver la respuesta...
-
-  script(src="/js/crud.js")
+        span Endpoints disponibles (JSON)
+        span.status-tag.ok REST API
+      pre.
+        POST   /login            -> Autenticación y obtención de x-api-key
+        GET    /peliculas        -> Listar películas (filtro opcional ?genero=)
+        GET    /peliculas/:id    -> Consultar una película por ID
+        POST   /peliculas        -> Registrar nueva película
+        PUT    /peliculas/:id    -> Actualizar película existente
+        DELETE /peliculas/:id    -> Eliminar película por ID

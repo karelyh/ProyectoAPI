@@ -18,7 +18,7 @@ const { SwaggerTheme } = require('swagger-themes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Rutas estáticas para imágenes y recursos
+// Rutas estáticas para estilos, imágenes y documentación
 app.use('/docs', express.static(path.join(__dirname, 'docs')));
 app.use('/files', express.static(path.join(__dirname, 'routers', 'files')));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -36,7 +36,7 @@ app.use('/swagger-raw', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
     ]
 }));
 
-// Documentación interactiva Scalar (cargada con import() dinámico para Vercel)
+// Documentación interactiva Scalar
 app.use('/scalar-raw', async (req, res, next) => {
     try {
         const { apiReference } = await import('@scalar/express-api-reference');
@@ -69,7 +69,7 @@ app.get('/openapi', (req, res) => {
 app.use(express.json());
 app.use(morgan('dev'));
 
-// Configuración de vistas Pug
+// Configuración de vistas Pug (solo portada, catálogo y documentación)
 app.set('view engine', 'pug');
 app.set('views', path.join(__dirname, 'views'));
 
@@ -79,13 +79,9 @@ const loginSchema = Joi.object({
     password: Joi.string().min(6).required()
 });
 
-// Rutas públicas
+// Rutas públicas (portada, catálogo y documentación)
 app.get('/', (req, res) => {
-    res.render('index', { titulo: 'Consola de pruebas' });
-});
-
-app.get('/login', (req, res) => {
-    res.render('login');
+    res.render('index', { titulo: 'CineAPI - Inicio' });
 });
 
 app.get('/peliculas/vista', async (req, res, next) => {
@@ -95,7 +91,7 @@ app.get('/peliculas/vista', async (req, res, next) => {
             ...fila,
             año: fila.anio
         }));
-        res.render('peliculas', { titulo: 'Listado de películas', peliculas });
+        res.render('peliculas', { titulo: 'Catálogo de películas', peliculas });
     } catch (err) {
         next(err);
     }
@@ -105,7 +101,7 @@ app.get('/errores', (req, res) => {
     res.render('errores', { titulo: 'Documentación de errores' });
 });
 
-// Verificación de credenciales y entrega de API Key
+// Autenticación para clientes HTTP (Thunder Client, HTTPie, cURL)
 app.post('/login', validarJoi(loginSchema), (req, res) => {
     const { email, password } = req.body;
     if (email === 'karely@api.com' && password === 'karely123') {
